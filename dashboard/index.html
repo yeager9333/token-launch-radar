@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#board">Skip to the board</a>
+<header class="top">
+  <div class="wrap">
+    <p class="kicker">Token Launch Radar · model radar-2</p>
+    <h1>Which protocol launches next — and what would its token be worth?</h1>
+    <p class="lede">Every protocol in the sealed snapshot that records no token, ranked by the
+    implied value of the token it may one day issue. The watchlist is the floor, never the
+    ceiling: the board also carries the early ones below it.</p>
+    <p class="meta" id="meta"></p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="stats" id="stats" aria-label="Snapshot summary"></section>
+  <nav class="tabs" aria-label="Views">
+    <button type="button" data-tab="board" class="on" aria-current="page">Board</button>
+    <button type="button" data-tab="live">Already trading</button>
+    <button type="button" data-tab="method">How the value is worked out</button>
+  </nav>
+
+  <section id="tab-board" class="tabpane">
+    <div class="controls" role="search">
+      <label>Search <input id="q" type="search" placeholder="Protocol name or slug" autocomplete="off"></label>
+      <label>Category
+        <select id="cat"><option value="">All categories</option></select>
+      </label>
+      <label>Chain
+        <select id="chain"><option value="">All chains</option></select>
+      </label>
+      <label class="check"><input id="watchonly" type="checkbox"> Watchlist only</label>
+      <label>Sort by
+        <select id="sort">
+          <option value="rank">Rank (implied value)</option>
+          <option value="tvl">TVL, high to low</option>
+          <option value="growth">7-day growth, high to low</option>
+          <option value="age">Age, oldest first</option>
+          <option value="name">Name, A to Z</option>
+        </select>
+      </label>
+    </div>
+    <p class="count" id="count"></p>
+    <div class="tablewrap">
+      <table id="board">
+        <thead>
+          <tr>
+            <th class="num">#</th><th>Protocol</th><th>Category</th><th>Chains</th>
+            <th class="num">TVL</th><th class="num">7d</th><th class="num">Age</th>
+            <th class="num">Implied value</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="hint">Click a row for its detail view and farm plan. The board never claims a
+    protocol has no token — only that its record carries none.</p>
+    <section id="detail" class="detail" hidden aria-label="Protocol detail"></section>
+  </section>
+
+  <section id="tab-live" class="tabpane" hidden>
+    <h2>Already trading — the market's own values</h2>
+    <p>These protocols already have a token that trades, so they are not ranked for a
+    launch. They are here so the board can be checked against the market: their
+    market-cap-to-TVL ratios are the multiples the model prices pre-token
+    protocols with.</p>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>Protocol</th><th>Category</th><th class="num">TVL</th>
+          <th class="num">Market cap</th><th class="num">MC / TVL</th><th class="num">7d</th></tr>
+        </thead>
+        <tbody id="live-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-method" class="tabpane" hidden>
+    <h2>How the value is worked out</h2>
+    <p>Implied value = TVL × category multiple × growth multiplier × maturity
+    multiplier × chain multiplier. Every input comes from the snapshot alone:</p>
+    <ul>
+      <li><strong>Category multiple.</strong> The median market-cap-to-TVL ratio of the
+      token-bearing protocols in the same category (at least three of them), else the
+      median over all token-bearing protocols, clamped to 0.02–2.00. A lending
+      protocol is priced like lending protocols trade, not like a DEX trades.</li>
+      <li><strong>Growth.</strong> The protocol's 7-day TVL change, clamped to −60%…+120%,
+      moves the value by half its size: 1 + growth × 0.5.</li>
+      <li><strong>Maturity.</strong> How long the protocol has run with no token yet:
+      0.60 + min(age, 1095 days) / 1095 × 0.40. A protocol that has built value for
+      three years without issuing a token is priced nearer its full multiple.</li>
+      <li><strong>Chains.</strong> 1 + 0.03 per extra chain, up to four extra chains:
+      distribution across chains is worth a little, not a lot.</li>
+    </ul>
+    <h3>Multiples used, by category</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Category</th><th class="num">Multiple</th><th class="num">Traded comps</th></tr></thead>
+        <tbody id="mult-rows"></tbody>
+      </table>
+    </div>
+    <h3>What this board does not claim</h3>
+    <ul>
+      <li>It does not predict whether or when a protocol issues a token. Implied value
+      is this entry's own claim about what a token would be worth if the protocol's
+      record stayed as it is.</li>
+      <li>A protocol on the board records no token in the snapshot; it may still have
+      one its record does not carry. Wrapped, staked and bridged products of tokens
+      that already trade are left out on purpose.</li>
+      <li>Farm plans are steps a reader can follow, with what they cost and how long
+      they take. They are not financial advice, and no airdrop is promised.</li>
+    </ul>
+  </section>
+</main>
+<footer class="wrap">
+  <p id="foot"></p>
+</footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
